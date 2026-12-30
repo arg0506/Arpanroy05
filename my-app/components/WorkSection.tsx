@@ -1,270 +1,289 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { TagBadge } from "@/components/ui/TagBadge";
-import { SparkleIcon } from "@/components/ui/SparkleIcon";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import {
+  ScrollLine,
+  ScrollParallax,
+  ScrollTiltFrame,
+} from "@/components/ui/ScrollMotion";
+import {
+  PROJECTS,
+  GITHUB_USER,
+  type ProjectCategory,
+  type ProjectItem,
+} from "@/data/portfolio";
 
-const GITHUB_USER = "https://github.com/arg0506";
-
-const projects = [
-  {
-    id: "voxis",
-    name: "Voxis",
-    description:
-      "Zero-knowledge voting DApp on Midnight for anonymous, verifiable governance.",
-    tags: ["TypeScript", "Web3", "ZK"],
-    image: "/projects/voxis.png",
-    liveUrl: "https://voxis-plum.vercel.app",
-    repoUrl: `${GITHUB_USER}/Voxis`,
-  },
-  {
-    id: "bidforge",
-    name: "BidForge",
-    description:
-      "Decentralized auction platform with live bid updates and multi-wallet support.",
-    tags: ["TypeScript", "Web3", "Auctions"],
-    image: "/projects/bidforge.png",
-    liveUrl: "https://bid-forge-brjz.vercel.app/",
-    repoUrl: `${GITHUB_USER}/BidForge`,
-  },
-  {
-    id: "orion",
-    name: "Orion",
-    description:
-      "Web3 wallet dashboard on Stellar Testnet with Freighter and real-time balances.",
-    tags: ["TypeScript", "Stellar", "Dashboard"],
-    image: "/projects/orion.png",
-    liveUrl: "https://orion-xi-blond.vercel.app",
-    repoUrl: `${GITHUB_USER}/Orion`,
-  },
-  {
-    id: "flowpilot",
-    name: "Flowpilot",
-    description:
-      "AI workflow automation with Soroban smart contracts and signed audit logs.",
-    tags: ["TypeScript", "AI", "Soroban"],
-    image: "/projects/flowpilot.png",
-    liveUrl: "https://flowpilot-pied.vercel.app",
-    repoUrl: `${GITHUB_USER}/Flowpilot`,
-  },
-  {
-    id: "nutri-mind",
-    name: "Nutri-Mind",
-    description:
-      "AI nutrition assistant giving context-aware food recommendations in real time.",
-    tags: ["HTML", "AI", "Health"],
-    image: "/projects/nutrimind.png",
-    liveUrl: "https://nutri-mind-three.vercel.app",
-    repoUrl: `${GITHUB_USER}/Nutri-Mind`,
-  },
-  {
-    id: "devpulse",
-    name: "DevPulse",
-    description:
-      "Real-time chat and community platform for developers with inline code formatting.",
-    tags: ["TypeScript", "Realtime", "Community"],
-    image: "/projects/devpulse.png",
-    liveUrl: "https://devpulse-lake-kappa.vercel.app",
-    repoUrl: `${GITHUB_USER}/Devpulse`,
-  },
+const FILTERS: ProjectCategory[] = [
+  "All",
+  "Web3 & DeFi",
+  "AI & Agents",
+  "Full-Stack",
 ];
 
-export function WorkSection() {
+function ProjectCard({
+  project,
+  reversed,
+}: {
+  project: ProjectItem;
+  reversed: boolean;
+}) {
+  const [showAlt, setShowAlt] = useState(false);
+  const clipRef = useRef<HTMLDivElement>(null);
+  const hasToggle = Boolean(project.secondaryImage);
+
+  useEffect(() => {
+    const el = clipRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("clip-reveal-active");
+          obs.unobserve(el);
+        }
+      },
+      { threshold: 0.14 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <section id="work" className="min-h-screen bg-[var(--bg)] px-6 lg:px-16 pt-16 pb-24 border-t border-[var(--border)] transition-colors duration-200">
-      <div className="max-w-[1280px] mx-auto">
-
-        {/* ── Top two-column split ─────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[48vh] pt-4 mb-14">
-
-          {/* Left */}
-          <div className="flex flex-col justify-center">
-            <ScrollReveal delay={50}>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-7 h-px bg-[var(--muted)]" />
-                <span className="text-[11px] font-medium tracking-[0.18em] text-[var(--muted)] uppercase">
-                  My Projects
-                </span>
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal delay={120}>
-              <h2
-                className="font-display font-bold text-[var(--ink)] leading-[1.12] mb-5"
-                style={{ fontSize: "clamp(26px, 3.6vw, 44px)" }}
+    <article className="slide-card bg-white border-2 border-[#2E24F4]/12 p-5 sm:p-10 lg:p-12 overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Real UI Screenshot Frame */}
+        <div className={`lg:col-span-7 ${reversed ? "lg:order-2" : ""}`}>
+          <ScrollTiltFrame>
+            <div
+              ref={clipRef}
+              className="clip-reveal group relative aspect-[16/10] w-full rounded-2xl border-2 border-[#2E24F4]/15 bg-[#F2F2FD] overflow-hidden shadow-[0_14px_40px_rgba(46,36,244,0.1)] transition-all duration-300 hover:border-[#2E24F4]/50"
+            >
+              <ScrollParallax
+                range={16}
+                scaleFrom={1.06}
+                scaleTo={1.02}
+                className="relative w-full h-full"
               >
-                Ideas in progress.
-                <br />
-                <em className="font-normal italic">Built with intention.</em>
-              </h2>
-            </ScrollReveal>
-
-            <ScrollReveal delay={200}>
-              <p className="text-[var(--ink-secondary)] text-[14px] md:text-[15px] leading-relaxed max-w-[440px]">
-                A selection of projects from my GitHub, from Web3 products to
-                AI tools. Each one is a step towards building useful, open and
-                impactful experiences.
-              </p>
-            </ScrollReveal>
-          </div>
-
-          {/* Right – Featured collage */}
-          <div className="relative hidden lg:block h-[360px]">
-            {/* Floating tag chips */}
-            <div className="absolute top-8 left-0 bg-[var(--surface-card)] border border-[var(--border)] rounded-full px-3 py-1.5 flex items-center gap-2 shadow-sm">
-              <div className="w-4 h-4 rounded-full bg-[#2563EB] flex items-center justify-center flex-shrink-0">
-                <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
-                  <circle cx="5" cy="5" r="4" stroke="white" strokeWidth="1.2" />
-                  <ellipse cx="5" cy="5" rx="2" ry="4" stroke="white" strokeWidth="1.2" />
-                  <line x1="1" y1="5" x2="9" y2="5" stroke="white" strokeWidth="1.2" />
-                </svg>
-              </div>
-              <span className="text-xs font-medium text-[var(--ink)]">Web3</span>
-            </div>
-
-            <div className="absolute top-8 right-8 bg-[var(--surface-card)] border border-[var(--border)] rounded-full px-3 py-1.5 flex items-center gap-2 shadow-sm">
-              <div className="w-4 h-4 rounded-sm bg-[#6D28D9] flex items-center justify-center flex-shrink-0">
-                <svg width="8" height="8" viewBox="0 0 8 8" fill="white">
-                  <rect x="1" y="1" width="2.5" height="2.5" rx="0.5" />
-                  <rect x="4.5" y="1" width="2.5" height="2.5" rx="0.5" />
-                  <rect x="1" y="4.5" width="2.5" height="2.5" rx="0.5" />
-                  <rect x="4.5" y="4.5" width="2.5" height="2.5" rx="0.5" />
-                </svg>
-              </div>
-              <span className="text-xs font-medium text-[var(--ink)]">Products</span>
-            </div>
-
-            {/* Featured Voxis dark card */}
-            <ScrollReveal delay={150}>
-              <div className="absolute top-[72px] left-[14%] w-[264px] bg-[#111111] dark:bg-[#18181C] border border-white/10 rounded-2xl p-6 shadow-2xl z-10 transition-all duration-300 hover:-translate-y-2 hover:shadow-cyan-500/10">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
-                    <span className="font-display font-bold text-white text-[15px]">V</span>
-                  </div>
-                  <span className="font-semibold text-white text-[15px]">Voxis</span>
-                </div>
-                <p className="text-white/70 text-[13px] leading-relaxed mb-5">
-                  Zero-knowledge voting<br />for anonymous governance.
-                </p>
-                <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] text-white/80 font-medium">
-                  Featured
-                </span>
-              </div>
-            </ScrollReveal>
-
-            {/* Community chip */}
-            <div className="absolute bottom-10 left-2 bg-[var(--surface-card)] border border-[var(--border)] rounded-full px-3 py-1.5 flex items-center gap-2 shadow-sm">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="text-[var(--muted)]"
-              >
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-              <span className="text-xs font-medium text-[var(--ink)]">Community</span>
-            </div>
-
-            {/* Script annotation */}
-            <div className="absolute bottom-3 right-4 font-script text-[17px] text-[var(--muted)] rotate-[-8deg] leading-snug text-right pointer-events-none">
-              Building what&apos;s next.
-            </div>
-          </div>
-        </div>
-
-        {/* ── Project Cards Grid with Staggered Entrance ─────── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((p, index) => (
-            <ScrollReveal key={p.id} delay={index * 110}>
-              <article className="group bg-[var(--surface-card)] rounded-2xl border border-[var(--border-card)] overflow-hidden flex flex-col shadow-[var(--shadow-card)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full">
-                {/* Screenshot */}
-                <a
-                  href={p.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${p.name} live demo`}
-                  className="relative block aspect-[16/10] overflow-hidden border-b border-[var(--border)] bg-[var(--bg)]"
+                <div
+                  key={showAlt ? `${project.id}-alt` : `${project.id}-main`}
+                  className="relative w-full h-full animate-art-fade"
                 >
                   <Image
-                    src={p.image}
-                    alt={`${p.name} screenshot`}
+                    src={
+                      showAlt && project.secondaryImage
+                        ? project.secondaryImage
+                        : project.primaryImage
+                    }
+                    alt={
+                      showAlt && project.secondaryAlt
+                        ? project.secondaryAlt
+                        : project.primaryAlt
+                    }
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className={`object-cover ${
+                      !showAlt && project.primaryPosition === "top"
+                        ? "object-top"
+                        : "object-center"
+                    } transition-transform duration-500 group-hover:scale-[1.02]`}
                   />
-                </a>
-
-                {/* Name + description */}
-                <div className="flex flex-col gap-3 p-5 flex-1">
-                  <h3 className="font-semibold text-[var(--ink)] text-[16px]">
-                    {p.name}
-                  </h3>
-                  <p className="text-[var(--ink-secondary)] text-[13px] leading-relaxed flex-1">
-                    {p.description}
-                  </p>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {p.tags.map((tag) => (
-                      <TagBadge key={tag} label={tag} />
-                    ))}
-                  </div>
                 </div>
+              </ScrollParallax>
+            </div>
+          </ScrollTiltFrame>
 
-                {/* Links */}
-                <div className="flex items-center justify-between px-5 py-3.5 border-t border-[var(--border)]">
-                  <a
-                    href={p.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[13px] text-[var(--ink)] font-medium flex items-center gap-1 group-hover:gap-2 transition-all"
-                  >
-                    Live demo <span aria-hidden="true">→</span>
-                  </a>
-                  <a
-                    href={p.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[13px] text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
-                  >
-                    Source code ↗
-                  </a>
-                </div>
-              </article>
-            </ScrollReveal>
-          ))}
+          {hasToggle && (
+            <div className="mt-3.5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAlt(false)}
+                className={`rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-wider border-2 transition-colors cursor-pointer ${
+                  !showAlt
+                    ? "bg-[#2E24F4] text-[#FFFDE8] border-[#2E24F4] font-semibold"
+                    : "border-[#DFDFF2] bg-white text-[#52526B] hover:border-[#2E24F4] hover:text-[#2E24F4]"
+                }`}
+              >
+                {project.primaryLabel ?? "Landing"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAlt(true)}
+                className={`rounded-full px-3.5 py-1 font-mono text-[10px] uppercase tracking-wider border-2 transition-colors cursor-pointer ${
+                  showAlt
+                    ? "bg-[#2E24F4] text-[#FFFDE8] border-[#2E24F4] font-semibold"
+                    : "border-[#DFDFF2] bg-white text-[#52526B] hover:border-[#2E24F4] hover:text-[#2E24F4]"
+                }`}
+              >
+                {project.secondaryLabel ?? "View 2"}
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* ── Bottom strip ─────────────────────────────────────── */}
-        <ScrollReveal delay={200}>
-          <div className="flex items-center justify-between mt-12 pt-5 border-t border-[var(--border)]">
-            <div className="flex items-center gap-3">
-              <SparkleIcon size={12} className="text-[var(--muted)]" />
-              <div className="w-10 h-px bg-[var(--muted)]" />
-              <span className="text-[10px] font-medium tracking-[0.18em] text-[var(--muted)] uppercase">
-                More on{" "}
-                <a
-                  href={GITHUB_USER}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--ink)] transition-colors"
-                >
-                  GitHub
-                </a>
-              </span>
-            </div>
-            <span className="text-[11px] text-[var(--muted)] tracking-wider">
-              Build / Learn / Create
+        {/* Bold Editorial Project Copy */}
+        <ScrollReveal
+          direction={reversed ? "left" : "right"}
+          delay={80}
+          className={`lg:col-span-5 ${reversed ? "lg:order-1" : ""}`}
+        >
+          <div className="flex flex-wrap items-center gap-2.5 mb-3">
+            <span className="font-display-chunky text-[20px] leading-none text-[#2E24F4]">
+              {project.index}.
+            </span>
+            <span className="rounded-full bg-[#2E24F4] text-[#FFFDE8] px-3 py-0.5 font-mono text-[10px] tracking-[0.12em] uppercase font-medium">
+              {project.category}
             </span>
           </div>
+
+          <h3
+            className="font-display-chunky text-[#0B0B14] uppercase leading-[0.98] mb-2.5"
+            style={{ fontSize: "clamp(30px, 3.3vw, 44px)" }}
+          >
+            {project.name}
+          </h3>
+
+          <p className="text-[#2E24F4] text-[15px] font-semibold leading-snug mb-2.5">
+            {project.tagline}
+          </p>
+
+          <p className="text-[#3F3F52] text-[14px] leading-relaxed mb-4">
+            {project.description}
+          </p>
+
+          <ul className="space-y-2 mb-6">
+            {project.highlights.map((point) => (
+              <li
+                key={point}
+                className="flex items-start gap-2.5 text-[13px] text-[#3F3F52] leading-relaxed"
+              >
+                <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#2E24F4]" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-wrap gap-1.5 mb-7">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-1 rounded-full bg-[#F2F2FD] border border-[#2E24F4]/15 font-mono text-[10px] font-medium text-[#2E24F4]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-[#2E24F4] text-[#FFFDE8] px-5 py-2.5 text-[13px] font-semibold hover:bg-[#1E16C9] hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-[0_8px_22px_rgba(46,36,244,0.2)]"
+            >
+              Live Demo ↗
+            </a>
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-[12px] font-medium text-[#0B0B14] hover:text-[#2E24F4] transition-colors"
+            >
+              Source Code →
+            </a>
+          </div>
         </ScrollReveal>
+      </div>
+    </article>
+  );
+}
+
+export function WorkSection() {
+  const [filter, setFilter] = useState<ProjectCategory>("All");
+
+  const visibleProjects =
+    filter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.filterGroups.includes(filter));
+
+  return (
+    <section
+      id="work"
+      className="px-3 sm:px-6 lg:px-10 py-10 sm:py-16 lg:py-20 overflow-hidden"
+    >
+      <div className="max-w-[1280px] mx-auto">
+        {/* Bold Cobalt Section Header Banner */}
+        <ScrollReveal direction="up">
+          <div className="slide-card bg-[#2E24F4] text-[#FFFDE8] px-6 sm:px-10 lg:px-12 py-8 sm:py-10 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#FFFDE8]/75 block mb-2">
+                02. Selected Work
+              </span>
+              <h2
+                className="font-display-chunky uppercase leading-[0.95] text-[#FFFDE8]"
+                style={{ fontSize: "clamp(36px, 5vw, 62px)" }}
+              >
+                MY PROJECTS
+              </h2>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div
+                role="tablist"
+                aria-label="Filter projects by category"
+                className="flex flex-wrap items-center gap-1 bg-white/15 backdrop-blur-sm border border-white/25 rounded-full p-1"
+              >
+                {FILTERS.map((cat) => {
+                  const active = filter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(cat)}
+                      className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#FFFDE8] text-[#2E24F4]"
+                          : "text-[#FFFDE8]/85 hover:text-white"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <a
+                href={GITHUB_USER}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-mono text-[12px] text-[#FFFDE8] hover:underline shrink-0"
+              >
+                <Image
+                  src="/logos/social/github.svg"
+                  alt=""
+                  width={14}
+                  height={14}
+                  unoptimized
+                />
+                All repos ↗
+              </a>
+            </div>
+          </div>
+        </ScrollReveal>
+
+        <ScrollLine color="bg-[#2E24F4]/25" className="mb-8" />
+
+        <div className="space-y-7 sm:space-y-9">
+          {visibleProjects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              reversed={index % 2 === 1}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
