@@ -1,284 +1,276 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { SparkleIcon } from "@/components/ui/SparkleIcon";
+import { EMAIL } from "@/data/portfolio";
 
-/* ── Floating Card Component for Hero ────────────────────────── */
-interface HeroCardProps {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  className?: string;
-  parallaxOffset?: number;
-}
+const ROW_ONE = [
+  { char: "A", startTilt: -10, endTilt: -4, dx: -1.1, dy: -0.9, rot: -15 },
+  { char: "R", startTilt: 8, endTilt: 2, dx: -0.55, dy: -1.1, rot: 12 },
+  { char: "P", startTilt: -8, endTilt: -3, dx: -0.05, dy: -0.82, rot: -11 },
+  { char: "A", startTilt: 9, endTilt: 3, dx: 0.45, dy: -1.05, rot: 13 },
+  { char: "N", startTilt: -7, endTilt: -2, dx: 1.0, dy: -0.88, rot: -13 },
+];
 
-function HeroCard({ icon, title, subtitle, className = "", parallaxOffset = 0 }: HeroCardProps) {
-  return (
-    <div
-      style={{
-        transform: `translate3d(0, ${parallaxOffset}px, 0)`,
-        transition: "transform 0.15s cubic-bezier(0, 0, 0.2, 1)",
-      }}
-      className={`absolute z-20 bg-[var(--surface-card)] rounded-2xl shadow-[var(--shadow-card)] border border-[var(--border-card)] p-3.5 w-[172px] transition-colors duration-200 hover:-translate-y-2 hover:shadow-xl ${className}`}
-    >
-      <div className="mb-2">{icon}</div>
-      <p className="font-semibold text-[var(--ink)] text-[13px] leading-tight">{title}</p>
-      <p className="text-[var(--muted)] text-[11px] leading-snug mt-0.5">{subtitle}</p>
-    </div>
-  );
-}
-
-
+const ROW_TWO = [
+  { char: "R", startTilt: -11, endTilt: -4, dx: -0.9, dy: 0.72, rot: -15 },
+  { char: "O", startTilt: 10, endTilt: 3, dx: 0.05, dy: 0.9, rot: 14 },
+  { char: "Y", startTilt: -9, endTilt: -3, dx: 1.0, dy: 0.68, rot: -14 },
+];
 
 export function HeroSection() {
-  const [scrollY, setScrollY] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const textGroupRef = useRef<HTMLDivElement>(null);
+  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    setLoaded(true);
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrollY(window.scrollY);
-          ticking = false;
-        });
-        ticking = true;
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const allLetters = [...ROW_ONE, ...ROW_TWO];
+    let raf = 0;
+
+    const update = () => {
+      const h = section.offsetHeight || window.innerHeight;
+      const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.92)));
+      const eased = p * p * (3 - 2 * p);
+
+      if (cardRef.current) {
+        cardRef.current.style.transform = `perspective(1400px) scale(${(1 - eased * 0.045).toFixed(4)}) translate3d(0, ${(eased * 18).toFixed(1)}px, 0) rotateX(${(eased * 3).toFixed(2)}deg)`;
       }
+
+      if (photoRef.current) {
+        photoRef.current.style.transform = `translate3d(${(eased * 26).toFixed(1)}px, ${(-eased * 56).toFixed(1)}px, 0) scale(${(1 + eased * 0.05).toFixed(4)}) rotate(${(eased * 2).toFixed(2)}deg)`;
+      }
+
+      letterRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const cfg = allLetters[i];
+        if (!cfg) return;
+        const tx = cfg.dx * eased * 115;
+        const ty = cfg.dy * eased * 82;
+        const rz = cfg.endTilt + cfg.rot * eased;
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rz.toFixed(2)}deg)`;
+        el.style.opacity = `${Math.max(0.18, 1 - eased * 0.78).toFixed(3)}`;
+      });
+
+      raf = 0;
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
+  const handlePointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+
+    if (glowRef.current) {
+      glowRef.current.style.background = `radial-gradient(520px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255,253,232,0.16), transparent 60%)`;
+    }
+    if (textGroupRef.current) {
+      const mx = (px - 0.5) * -12;
+      const my = (py - 0.5) * -8;
+      textGroupRef.current.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+    }
+  };
+
+  const handlePointerLeave = () => {
+    if (textGroupRef.current) {
+      textGroupRef.current.style.transform = "translate3d(0, 0, 0)";
+    }
+  };
+
   return (
-    <section className="relative min-h-[90vh] bg-[var(--bg)] px-6 lg:px-16 pt-6 pb-14 overflow-hidden flex flex-col justify-between transition-colors duration-200">
-
-      {/* ── Top Header Text & Badge ───────────────────────────── */}
-      <div className="max-w-[1280px] w-full mx-auto relative pt-2">
-
-        {/* Top-Right Stamp Badge */}
+    <section
+      id="hero"
+      ref={sectionRef}
+      className="relative w-full pt-20 sm:pt-22 pb-5 sm:pb-8 px-3 sm:px-6 lg:px-10 flex flex-col justify-center min-h-[100svh] overflow-hidden"
+    >
+      {/* Signature Clean Electric Cobalt Poster */}
+      <div
+        ref={cardRef}
+        onMouseMove={handlePointerMove}
+        onMouseLeave={handlePointerLeave}
+        className="relative max-w-[1280px] w-full mx-auto min-h-[78svh] sm:min-h-[82vh] rounded-[24px] sm:rounded-[34px] bg-[#2E24F4] text-[#FFFDE8] overflow-hidden slide-card flex flex-col justify-between p-5 sm:p-10 lg:p-12 will-change-transform"
+      >
+        {/* Interactive Pointer Spotlight */}
         <div
-          className={`hidden md:block absolute -top-1 right-4 lg:right-12 z-30 transition-all duration-700 delay-200 ${
-            loaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
-          }`}
-        >
-          
+          ref={glowRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 transition-[background] duration-200"
+          style={{
+            background:
+              "radial-gradient(520px circle at 24% 28%, rgba(255,253,232,0.12), transparent 60%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-0 w-[340px] sm:w-[460px] h-[340px] sm:h-[460px] rounded-full bg-[#0F0A8C]/38 blur-3xl"
+        />
+
+        {/* Minimal Top Labels */}
+        <div className="relative z-20 flex items-center justify-between gap-4 text-[11.5px] sm:text-[13px] font-medium text-[#FFFDE8]/82">
+          <span>Full-Stack · AI · Web3</span>
+          <span className="font-mono text-[11.5px] sm:text-[12px] tracking-widest">
+            2026
+          </span>
         </div>
 
-        {/* Center Headlines */}
-        <div className="text-center max-w-3xl mx-auto flex flex-col items-center">
-          <h1
-            className={`font-display font-bold text-[var(--ink)] leading-[1.08] tracking-tight mb-3 transition-all duration-700 ease-out ${
-              loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-            style={{ fontSize: "clamp(28px, 4.2vw, 52px)" }}
-          >
-            Building what comes next.
-            <br />
-            <em className="font-normal italic">one idea at a time.</em>
+        {/* Centerpiece: Giant Kinetic ARPAN / ROY */}
+        <div
+          ref={textGroupRef}
+          className="relative z-10 flex-1 flex flex-col items-center justify-center pt-6 pb-4 sm:py-10 md:pr-[26%] lg:pr-[22%] transition-transform duration-300 ease-out will-change-transform"
+        >
+          <h1 className="sr-only">
+            Arpan Roy — Full-Stack, AI &amp; Web3 Engineer
           </h1>
 
-          <p
-            className={`text-[var(--ink-secondary)] text-[14px] md:text-[15px] max-w-lg mx-auto leading-relaxed mb-6 transition-all duration-700 delay-100 ease-out ${
-              loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
-          >
-            Web3 growth, community, and products built for the next internet.
-          </p>
-
-          {/* Dual Action Buttons */}
+          {/* Row 1: ARPAN */}
           <div
-            className={`flex items-center justify-center gap-3 mb-2 transition-all duration-700 delay-200 ease-out ${
-              loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-            }`}
+            aria-hidden="true"
+            className="flex items-center justify-center gap-0.5 sm:gap-2 leading-[0.84] select-none"
+          >
+            {ROW_ONE.map((item, idx) => (
+              <span
+                key={`r1-${idx}`}
+                className="hero-pop inline-block"
+                style={
+                  {
+                    animationDelay: `${60 + idx * 60}ms`,
+                    "--tilt-start": `${item.startTilt}deg`,
+                    "--tilt-end": `${item.endTilt}deg`,
+                  } as React.CSSProperties
+                }
+              >
+                <span
+                  ref={(el) => {
+                    letterRefs.current[idx] = el;
+                  }}
+                  className="kinetic-letter font-display-chunky block text-[#FFFDE8] drop-shadow-[0_10px_24px_rgba(12,8,96,0.3)] cursor-default will-change-transform"
+                  style={{
+                    fontSize: "clamp(48px, 12.2vw, 172px)",
+                    transform: `rotate(${item.endTilt}deg)`,
+                  }}
+                >
+                  {item.char}
+                </span>
+              </span>
+            ))}
+          </div>
+
+          {/* Row 2: ROY */}
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center gap-1 sm:gap-3 leading-[0.84] -mt-1 sm:-mt-3 sm:ml-6 select-none"
+          >
+            {ROW_TWO.map((item, idx) => (
+              <span
+                key={`r2-${idx}`}
+                className="hero-pop inline-block"
+                style={
+                  {
+                    animationDelay: `${340 + idx * 70}ms`,
+                    "--tilt-start": `${item.startTilt}deg`,
+                    "--tilt-end": `${item.endTilt}deg`,
+                  } as React.CSSProperties
+                }
+              >
+                <span
+                  ref={(el) => {
+                    letterRefs.current[ROW_ONE.length + idx] = el;
+                  }}
+                  className="kinetic-letter font-display-chunky block text-[#FFFDE8] drop-shadow-[0_10px_24px_rgba(12,8,96,0.3)] cursor-default will-change-transform"
+                  style={{
+                    fontSize: "clamp(54px, 13.2vw, 184px)",
+                    transform: `rotate(${item.endTilt}deg)`,
+                  }}
+                >
+                  {item.char}
+                </span>
+              </span>
+            ))}
+          </div>
+
+          {/* Clean Dual CTAs */}
+          <div
+            className="hero-pop flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-7 sm:mt-10 z-20"
+            style={{ animationDelay: "580ms" }}
           >
             <a
               href="#work"
-              className="bg-[var(--ink)] text-[var(--bg)] rounded-full px-5 py-2.5 text-[13px] font-medium flex items-center gap-2 hover:opacity-90 hover:scale-[1.02] active:scale-95 transition-all shadow-sm"
+              className="rounded-full bg-[#FFFDE8] text-[#1A13A8] px-6 sm:px-7 py-2.5 sm:py-3 text-[12.5px] sm:text-[13px] font-bold hover:bg-white hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-[0_10px_26px_rgba(12,8,96,0.28)]"
             >
-              Explore my work <span>↗</span>
+              Explore work ↓
             </a>
             <a
-              href="#contact"
-              className="bg-[var(--surface-pill)] text-[var(--ink)] border border-[var(--border)] rounded-full px-5 py-2.5 text-[13px] font-medium flex items-center gap-2 hover:bg-[var(--tag-bg)] hover:scale-[1.02] active:scale-95 transition-all shadow-sm"
+              href={`mailto:${EMAIL}`}
+              className="rounded-full bg-[#0B0B14] text-[#FFFDE8] px-6 sm:px-7 py-2.5 sm:py-3 text-[12.5px] sm:text-[13px] font-semibold hover:bg-[#1E1E2E] hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-[0_10px_26px_rgba(12,8,96,0.26)]"
             >
-              <span className="w-3.5 h-3.5 rounded-full bg-[var(--ink)] text-[var(--bg)] flex items-center justify-center text-[7px] pl-0.5">
-                ▶
-              </span>
-              Let&apos;s connect
+              Get in touch ↗
             </a>
           </div>
-        </div>
-      </div>
 
-      {/* ── Middle Staged Portrait + Connector Lines + Cards ──── */}
-      <div className="relative max-w-[1050px] w-full mx-auto h-[380px] md:h-[430px] flex items-center justify-center my-1">
-
-        {/* Connector Lines SVG */}
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none hidden md:block z-10"
-          viewBox="0 0 1050 430"
-          fill="none"
-        >
-          {/* Card 1 (Top-Left Growth) to Center */}
-          <path
-            d="M 220 90 C 310 100, 400 170, 460 210"
-            stroke="var(--connector)"
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
-          {/* Card 2 (Mid-Left Web3) to Mic/Hand */}
-          <path
-            d="M 260 270 C 330 270, 380 300, 420 310"
-            stroke="var(--connector)"
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
-          {/* Card 3 (Mid-Right Community) to Shoulder */}
-          <path
-            d="M 780 270 C 720 270, 670 310, 600 320"
-            stroke="var(--connector)"
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
-          {/* Card 4 (Far-Right Building) to Collar/Neck */}
-          <path
-            d="M 830 160 C 760 170, 670 180, 590 200"
-            stroke="var(--connector)"
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
-        </svg>
-
-        {/* Center Scaled Portrait with subtle downward drift on scroll */}
-        <div
-          style={{
-            transform: `translate3d(0, ${scrollY * 0.04}px, 0)`,
-            transition: "transform 0.1s ease-out",
-          }}
-          className={`relative z-10 w-[280px] sm:w-[380px] md:w-[460px] lg:w-[500px] h-[280px] sm:h-[340px] md:h-[390px] lg:h-[420px] flex items-end justify-center transition-opacity duration-1000 ${
-            loaded ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <div className="relative w-full h-full">
+          {/* Mobile Portrait (visible cleanly below CTAs on phones) */}
+          <div className="md:hidden relative w-[220px] sm:w-[260px] aspect-[4/3] mt-6 -mb-5 mx-auto pointer-events-none select-none">
             <Image
               src="/arpan-hero.png"
-              alt="Arpan Roy"
+              alt="Arpan Roy speaking on stage"
               fill
               priority
-              className="object-contain object-bottom filter grayscale contrast-105 select-none pointer-events-none"
-              sizes="(max-width: 640px) 280px, (max-width: 768px) 380px, (max-width: 1024px) 460px, 500px"
+              sizes="260px"
+              className="object-contain object-bottom"
+              style={{
+                filter:
+                  "contrast(1.08) drop-shadow(0 0 0 #FFFDE8) drop-shadow(3px 0 0 #FFFDE8) drop-shadow(-3px 0 0 #FFFDE8) drop-shadow(0 -3px 0 #FFFDE8)",
+              }}
             />
-            {/* Smooth bottom gradient fade */}
-            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--bg)] to-transparent pointer-events-none" />
           </div>
         </div>
 
-        {/* Card 1: Growth (Top Left) */}
-        <HeroCard
-          parallaxOffset={-scrollY * 0.12}
-          className="hidden md:block top-4 left-4 lg:left-10"
-          icon={
-            <div className="w-7 h-7 rounded-lg bg-[#E0E7FF] dark:bg-[#4338CA]/25 flex items-center justify-center">
-              <span className="text-[#4338CA] dark:text-[#A5B4FC] font-bold text-xs">↗</span>
-            </div>
-          }
-          title="Growth"
-          subtitle="Scaling products, communities and brands."
-        />
-
-        {/* Card 2: Web3 (Mid Left) */}
-        <HeroCard
-          parallaxOffset={scrollY * 0.08}
-          className="hidden md:block bottom-12 left-6 lg:left-16"
-          icon={
-            <div className="w-7 h-7 rounded-lg bg-[#1C1C1E] dark:bg-[#2C2C32] flex items-center justify-center">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                <line x1="12" y1="22.08" x2="12" y2="12" />
-              </svg>
-            </div>
-          }
-          title="Web3"
-          subtitle="Onchain products, real world impact."
-        />
-
-        {/* Card 3: Community (Mid Right) */}
-        <HeroCard
-          parallaxOffset={-scrollY * 0.1}
-          className="hidden md:block bottom-14 right-6 lg:right-20"
-          icon={
-            <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-[#4F46E5]/25 flex items-center justify-center">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" strokeWidth="2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </div>
-          }
-          title="Community"
-          subtitle="Communities that build together."
-        />
-
-        {/* Card 4: Building (Far Right) */}
-        <HeroCard
-          parallaxOffset={scrollY * 0.14}
-          className="hidden md:block top-10 right-4 lg:right-8"
-          icon={
-            <div className="w-7 h-7 rounded-lg bg-[#F3F4F6] dark:bg-[#374151]/40 flex items-center justify-center">
-              <span className="font-mono text-[10px] font-bold text-[var(--ink)]">&lt;/&gt;</span>
-            </div>
-          }
-          title="Building"
-          subtitle="Ideas to products. From 0 to 1."
-        />
-      </div>
-
-      {/* ── Bottom Corner Accents ─────────────────────────────── */}
-      <div
-        className={`max-w-[1280px] w-full mx-auto flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 pt-4 border-t border-[var(--border)] transition-all duration-700 delay-300 ${
-          loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        }`}
-      >
-        {/* Bottom Left: Tagline + Avatar Stack */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-4 h-px bg-[var(--muted)]" />
-            <p className="text-[12px] text-[var(--muted)] font-medium">
-              Building across Web3, growth & community.
-            </p>
-          </div>
-          {/* Avatar stack */}
-          <div className="flex items-center -space-x-2 pl-6">
-            <div className="w-6 h-6 rounded-full bg-[#3B82F6] border-2 border-[var(--bg)] flex items-center justify-center text-white text-[9px] font-bold">
-              A
-            </div>
-            <div className="w-6 h-6 rounded-full bg-[#10B981] border-2 border-[var(--bg)] flex items-center justify-center text-white text-[9px] font-bold">
-              R
-            </div>
-            <div className="w-6 h-6 rounded-full bg-[#8B5CF6] border-2 border-[var(--bg)] flex items-center justify-center text-white text-[9px] font-bold">
-              W
-            </div>
-            <div className="w-6 h-6 rounded-full bg-[#F59E0B] border-2 border-[var(--bg)] flex items-center justify-center text-white text-[9px] font-bold">
-              G
-            </div>
-            <div className="w-6 h-6 rounded-full bg-[var(--surface-pill)] border-2 border-[var(--bg)] flex items-center justify-center text-[var(--muted)] text-[10px] font-medium shadow-sm">
-              +
-            </div>
+        {/* Tablet & Desktop Portrait Cutout */}
+        <div
+          ref={photoRef}
+          className="hidden md:block absolute right-2 lg:right-8 bottom-0 w-[260px] lg:w-[400px] xl:w-[445px] h-[64%] lg:h-[78%] z-10 pointer-events-none select-none will-change-transform"
+        >
+          <div className="relative w-full h-full animate-float-gentle">
+            <Image
+              src="/arpan-hero.png"
+              alt="Arpan Roy speaking on stage"
+              fill
+              priority
+              sizes="(max-width: 1280px) 38vw, 445px"
+              className="object-contain object-bottom"
+              style={{
+                filter:
+                  "contrast(1.08) drop-shadow(0 0 0 #FFFDE8) drop-shadow(4px 0 0 #FFFDE8) drop-shadow(-4px 0 0 #FFFDE8) drop-shadow(0 -4px 0 #FFFDE8) drop-shadow(0 18px 28px rgba(10,6,80,0.42))",
+              }}
+            />
           </div>
         </div>
 
-        {/* Bottom Right: Less noise. More impact. */}
-        <div className="flex items-center gap-3 self-end sm:self-auto">
-          <span className="w-4 h-px bg-[var(--muted)]" />
-          <SparkleIcon size={12} className="text-[var(--ink)]" />
-          <div className="text-right">
-            <p className="text-[12px] font-medium text-[var(--ink)] leading-tight">Less noise.</p>
-            <p className="text-[12px] text-[var(--muted)] leading-tight">More impact.</p>
-          </div>
+        {/* Minimal Bottom Labels */}
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 text-[11.5px] sm:text-[13px] font-medium text-[#FFFDE8]/85 pt-3 border-t border-white/10 md:border-t-0">
+          <span>Software Engineer &amp; Builder</span>
+          <span className="font-mono text-[11px] sm:text-[12px] text-[#FFFDE8]/75">
+            @arg05_06 · Kolkata, IN
+          </span>
         </div>
       </div>
     </section>
