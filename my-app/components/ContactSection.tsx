@@ -1,95 +1,393 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import {
+  EMAIL,
+  GITHUB_USER,
+  LINKEDIN_URL,
+  RESUME_URL,
+  X_URL,
+} from "@/data/portfolio";
 
 export function ContactSection() {
+  const [copied, setCopied] = useState(false);
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const lineOneRef = useRef<HTMLSpanElement>(null);
+  const lineTwoRef = useRef<HTMLSpanElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    const update = () => {
+      const rect = banner.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const raw = (vh - rect.top) / (vh * 0.78);
+      const p = Math.min(1, Math.max(0, raw));
+      const eased = 1 - Math.pow(1 - p, 3);
+
+      if (lineOneRef.current) {
+        lineOneRef.current.style.transform = `translate3d(${((1 - eased) * -58).toFixed(1)}px, 0, 0) rotate(${((1 - eased) * -3).toFixed(2)}deg)`;
+      }
+      if (lineTwoRef.current) {
+        lineTwoRef.current.style.transform = `translate3d(${((1 - eased) * 58).toFixed(1)}px, 0, 0) rotate(${((1 - eased) * 3).toFixed(2)}deg)`;
+      }
+      if (photoRef.current) {
+        photoRef.current.style.transform = `translate3d(${((1 - eased) * 44).toFixed(1)}px, ${((1 - eased) * 52).toFixed(1)}px, 0) rotate(${((1 - eased) * 4).toFixed(2)}deg)`;
+      }
+      raf = 0;
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
   return (
     <section
       id="contact"
-      className="bg-[var(--bg)] px-6 lg:px-16 py-24 border-t border-[var(--border)] transition-colors duration-200 overflow-hidden"
+      className="px-3 sm:px-6 lg:px-10 py-10 sm:py-16 lg:py-20 overflow-hidden"
     >
-      <div className="max-w-[1280px] mx-auto">
-
-        {/* ── Two-Column Main Content ──────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center min-h-[50vh]">
-
-          {/* Left Column: Copy & Actions */}
-          <div className="flex flex-col justify-center">
-
-            {/* Eyebrow */}
-            <ScrollReveal delay={50}>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-7 h-px bg-[var(--muted)]" />
-                <span className="text-[11px] font-medium tracking-[0.18em] text-[var(--muted)] uppercase">
-                  Let&apos;s Connect
-                </span>
-              </div>
-            </ScrollReveal>
-
-            {/* Heading */}
-            <ScrollReveal delay={120}>
-              <h2
-                className="font-display font-bold text-[var(--ink)] leading-[1.12] mb-5"
-                style={{ fontSize: "clamp(26px, 3.6vw, 44px)" }}
-              >
-                Have an idea worth building?
-                <br />
-                <em className="font-normal italic">Let&apos;s talk.</em>
-              </h2>
-            </ScrollReveal>
-
-            {/* Body */}
-            <ScrollReveal delay={200}>
-              <p className="text-[var(--ink-secondary)] text-[14px] md:text-[15px] leading-relaxed mb-8 max-w-[480px]">
-                I&apos;m open to connecting with founders, developers, Web3 teams,
-                growth professionals, and people exploring the future of AI and
-                decentralized finance. Whether it&apos;s a product collaboration, a
-                technical discussion, or simply an interesting idea — I&apos;d love to
-                hear from you.
-              </p>
-            </ScrollReveal>
-
-            {/* CTA Buttons */}
-            <ScrollReveal delay={280}>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href="https://www.linkedin.com/in/arpan-roy-75955031a/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-[var(--ink)] text-[var(--bg)] rounded-full px-6 py-3 text-[13px] font-medium flex items-center gap-2 hover:opacity-90 hover:scale-[1.02] active:scale-95 transition-all shadow-sm"
-                >
-                  Connect on LinkedIn <span>↗</span>
-                </a>
-                <a
-                  href="https://x.com/arg05_06"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-[var(--surface-pill)] text-[var(--ink)] border border-[var(--border)] rounded-full px-6 py-3 text-[13px] font-medium flex items-center gap-2 hover:bg-[var(--tag-bg)] hover:scale-[1.02] active:scale-95 transition-all shadow-sm"
-                >
-                  Follow on X <span>↗</span>
-                </a>
-              </div>
-            </ScrollReveal>
+      <div className="max-w-[1280px] mx-auto space-y-8">
+        {/* Bold Cobalt Closing Poster (mirrors "THANK YOU" slide, with Arpan's real photo!) */}
+        <div
+          ref={bannerRef}
+          className="relative slide-card bg-[#2E24F4] text-[#FFFDE8] overflow-hidden px-5 sm:px-12 lg:px-16 pt-8 pb-10 sm:pt-12 sm:pb-16 min-h-[260px] sm:min-h-[360px] flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between text-[12px] font-medium text-[#FFFDE8]/80 relative z-20">
+            <span className="font-mono tracking-[0.18em] uppercase text-[11px]">
+              06. Connect With Me
+            </span>
+            <span className="font-mono text-[12px]">2026</span>
           </div>
 
-          {/* Right Column: Handshake Illustration */}
-          <ScrollReveal delay={220} className="flex items-center justify-center lg:justify-end">
-            <div className="relative w-[240px] sm:w-[280px] md:w-[320px] lg:w-[350px] h-[380px] sm:h-[440px] md:h-[500px] flex items-center justify-center group">
+          <div className="relative z-10 py-6 lg:pr-[26%]">
+            <h2
+              className="font-display-chunky uppercase leading-[0.88] text-[#FFFDE8] drop-shadow-[0_10px_24px_rgba(12,8,96,0.3)]"
+              style={{ fontSize: "clamp(42px, 7.6vw, 102px)" }}
+            >
+              <span
+                ref={lineOneRef}
+                className="block will-change-transform origin-left"
+              >
+                CONNECT
+              </span>
+              <span
+                ref={lineTwoRef}
+                className="block will-change-transform origin-left"
+              >
+                WITH ME
+              </span>
+            </h2>
+            <p className="mt-4 text-[#FFFDE8]/85 text-[14.5px] sm:text-[15.5px] max-w-md leading-relaxed">
+              Open to SWE, AI &amp; Web3 internships, contract builds, and
+              ecosystem collaborations.
+            </p>
+          </div>
 
+          {/* Arpan's Real Cutout Peeking Playfully (replaces cats) */}
+          <div
+            ref={photoRef}
+            aria-hidden="true"
+            className="hidden md:block absolute right-4 lg:right-10 bottom-0 w-[230px] lg:w-[290px] h-[88%] z-10 pointer-events-none select-none will-change-transform"
+          >
+            <Image
+              src="/arpan-hero.png"
+              alt=""
+              fill
+              sizes="290px"
+              className="object-contain object-bottom"
+              style={{
+                filter:
+                  "contrast(1.08) drop-shadow(0 0 0 #FFFDE8) drop-shadow(3px 0 0 #FFFDE8) drop-shadow(-3px 0 0 #FFFDE8) drop-shadow(0 -3px 0 #FFFDE8)",
+              }}
+            />
+          </div>
 
-              <div className="relative w-full h-full transition-transform duration-300 group-hover:-translate-y-2">
+          <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#FFFDE8]/85">
+            <span>Arpan Roy&apos;s Portfolio | Full-Stack, AI &amp; Web3 Engineer</span>
+            <span className="font-mono">@arg05_06 · Kolkata, IN</span>
+          </div>
+        </div>
+
+        {/* Clean 3-Card Social Showcase (X, LinkedIn, Gmail) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          {/* X Profile Card */}
+          <ScrollReveal delay={0} direction="up" className="h-full">
+            <a
+              href={X_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group h-full flex flex-col slide-card border-2 border-[#2E24F4]/12 bg-white p-3.5 transition-all duration-300 hover:border-[#2E24F4] hover:-translate-y-1.5"
+            >
+              <div className="relative aspect-[16/11] w-full rounded-[18px] overflow-hidden bg-[#0A0A0C] border border-black/[0.06] mb-4">
                 <Image
-                  src="/letsconnect.png"
-                  alt="Let's connect handshake artwork"
+                  src="/socials/x-profile.png"
+                  alt="Arpan Roy X profile screenshot"
                   fill
-                  className="object-contain filter grayscale contrast-110 dark:brightness-110 dark:contrast-125 dark:drop-shadow-[0_0_35px_rgba(255,255,255,0.08)] select-none pointer-events-none"
-                  sizes="(max-width: 640px) 240px, (max-width: 1024px) 320px, 350px"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                 />
+              </div>
+
+              <div className="px-2 pb-1 flex flex-col flex-1 justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="w-7 h-7 rounded-lg bg-[#0B0B14] flex items-center justify-center shrink-0">
+                        <Image
+                          src="/logos/social/x.svg"
+                          alt=""
+                          width={13}
+                          height={13}
+                          unoptimized
+                        />
+                      </span>
+                      <h3 className="text-[17px] font-bold text-[#0B0B14]">
+                        X
+                      </h3>
+                    </div>
+                    <p className="font-mono text-[11.5px] text-[#64647A] mt-1">
+                      @arg05_06
+                    </p>
+                  </div>
+
+                  <span className="rounded-full bg-[#F2F2FD] border border-[#2E24F4]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E24F4] shrink-0">
+                    Builder Arc
+                  </span>
+                </div>
+
+                <div className="pt-3 border-t border-[#DFDFF2] flex items-center justify-between">
+                  <span className="text-[12px] text-[#52526B]">
+                    AI &amp; Web3 build logs
+                  </span>
+                  <span className="text-[12px] font-bold text-[#2E24F4] group-hover:translate-x-0.5 transition-transform">
+                    Follow ↗
+                  </span>
+                </div>
+              </div>
+            </a>
+          </ScrollReveal>
+
+          {/* LinkedIn Profile Card */}
+          <ScrollReveal delay={80} direction="up" className="h-full">
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group h-full flex flex-col slide-card border-2 border-[#2E24F4]/12 bg-white p-3.5 transition-all duration-300 hover:border-[#2E24F4] hover:-translate-y-1.5"
+            >
+              <div className="relative aspect-[16/11] w-full rounded-[18px] overflow-hidden bg-[#F4F4F5] border border-black/[0.06] mb-4">
+                <Image
+                  src="/socials/linkedin-profile.png"
+                  alt="Arpan Roy LinkedIn profile screenshot"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+
+              <div className="px-2 pb-1 flex flex-col flex-1 justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="w-7 h-7 rounded-lg bg-[#0A66C2] flex items-center justify-center shrink-0">
+                        <Image
+                          src="/logos/social/linkedin.svg"
+                          alt=""
+                          width={13}
+                          height={13}
+                          unoptimized
+                        />
+                      </span>
+                      <h3 className="text-[17px] font-bold text-[#0B0B14]">
+                        LinkedIn
+                      </h3>
+                    </div>
+                    <p className="font-mono text-[11.5px] text-[#64647A] mt-1">
+                      Arpan Roy
+                    </p>
+                  </div>
+
+                  <span className="rounded-full bg-[#F2F2FD] border border-[#2E24F4]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E24F4] shrink-0">
+                    500+
+                  </span>
+                </div>
+
+                <div className="pt-3 border-t border-[#DFDFF2] flex items-center justify-between">
+                  <span className="text-[12px] text-[#52526B]">
+                    Roles &amp; collaborations
+                  </span>
+                  <span className="text-[12px] font-bold text-[#2E24F4] group-hover:translate-x-0.5 transition-transform">
+                    Connect ↗
+                  </span>
+                </div>
+              </div>
+            </a>
+          </ScrollReveal>
+
+          {/* Gmail Direct Card */}
+          <ScrollReveal delay={160} direction="up" className="h-full">
+            <div className="group h-full flex flex-col slide-card border-2 border-[#2E24F4]/12 bg-white p-3.5 transition-all duration-300 hover:border-[#2E24F4] hover:-translate-y-1.5">
+              <div className="relative aspect-[16/11] w-full rounded-[18px] overflow-hidden bg-[#F7F7FD] border border-[#DFDFF2] mb-4 flex flex-col justify-between p-4">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#DFDFF2]">
+                  <span className="text-[11px] font-semibold text-[#0B0B14]">
+                    New Message
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#DFDFF2]" />
+                    <span className="w-2 h-2 rounded-full bg-[#DFDFF2]" />
+                    <span className="w-2 h-2 rounded-full bg-[#EA4335]/85" />
+                  </div>
+                </div>
+
+                <div className="space-y-2 py-2 flex-1">
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <span className="text-[#64647A] font-mono text-[10px]">
+                      To
+                    </span>
+                    <span className="rounded-full bg-white border border-[#DFDFF2] px-2.5 py-0.5 font-mono text-[10px] text-[#0B0B14] truncate">
+                      {EMAIL}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <span className="text-[#64647A] font-mono text-[10px]">
+                      Re
+                    </span>
+                    <span className="text-[11px] text-[#3F3F52]">
+                      Internship / Engineering role
+                    </span>
+                  </div>
+                  <div className="pt-2 space-y-1.5">
+                    <div className="h-1.5 w-[82%] rounded-full bg-[#2E24F4]/20" />
+                    <div className="h-1.5 w-[64%] rounded-full bg-[#2E24F4]/12" />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-[#DFDFF2]">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] text-emerald-700 font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Replies within 24h
+                  </span>
+                  <span className="rounded-full bg-[#2E24F4] text-[#FFFDE8] px-3 py-1 text-[10px] font-semibold">
+                    Send
+                  </span>
+                </div>
+              </div>
+
+              <div className="px-2 pb-1 flex flex-col flex-1 justify-between gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="w-7 h-7 rounded-lg bg-[#EA4335] text-white flex items-center justify-center shrink-0">
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="13"
+                          height="13"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="2" y="4" width="20" height="16" rx="2" />
+                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                        </svg>
+                      </span>
+                      <h3 className="text-[17px] font-bold text-[#0B0B14]">
+                        Gmail
+                      </h3>
+                    </div>
+                    <p className="font-mono text-[11px] text-[#64647A] mt-1 truncate">
+                      {EMAIL}
+                    </p>
+                  </div>
+
+                  <span className="rounded-full bg-[#F2F2FD] border border-[#2E24F4]/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E24F4] shrink-0">
+                    Direct
+                  </span>
+                </div>
+
+                <div className="pt-3 border-t border-[#DFDFF2] flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="rounded-full bg-[#F2F2FD] border border-[#2E24F4]/20 px-3 py-1 font-mono text-[10.5px] font-semibold text-[#2E24F4] hover:bg-[#2E24F4] hover:text-[#FFFDE8] transition-colors cursor-pointer"
+                  >
+                    {copied ? "Copied ✓" : "Copy email"}
+                  </button>
+                  <a
+                    href={`mailto:${EMAIL}`}
+                    className="text-[12px] font-bold text-[#2E24F4] hover:underline"
+                  >
+                    Open mail ↗
+                  </a>
+                </div>
               </div>
             </div>
           </ScrollReveal>
         </div>
+
+        {/* Secondary Links Strip */}
+        <ScrollReveal delay={180}>
+          <div className="slide-card bg-white border-2 border-[#2E24F4]/12 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="inline-flex items-center gap-2 text-[13px] font-medium text-[#3F3F52]">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Open to SWE, AI &amp; Web3 roles · Kolkata, IN (IST)
+            </p>
+            <div className="flex flex-wrap items-center gap-4 text-[12.5px] font-semibold">
+              <a
+                href={GITHUB_USER}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#0B0B14] hover:text-[#2E24F4] transition-colors"
+              >
+                <Image
+                  src="/logos/social/github.svg"
+                  alt=""
+                  width={14}
+                  height={14}
+                  unoptimized
+                  className="invert opacity-85"
+                />
+                GitHub ↗
+              </a>
+              <a
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-[#2E24F4] text-[#FFFDE8] px-4 py-1.5 text-[12px] hover:bg-[#1E16C9] transition-colors"
+              >
+                Resume PDF ↗
+              </a>
+            </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );
