@@ -1,60 +1,140 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-playfair);
-  --font-sans: var(--font-inter);
-  --font-script: var(--font-dancing);
+  --font-display: var(--font-display-face);
+  --font-sans: var(--font-sans-face);
+  --font-mono: var(--font-mono-face);
 }
 
+/* Bold Electric Cobalt + Cream + Graph Paper Editorial System */
 :root {
-  --bg: #F2F0EB;
-  --surface: #FFFFFF;
-  --surface-card: #FFFFFF;
-  --surface-pill: #FFFFFF;
-  --ink: #111111;
-  --ink-secondary: #666666;
-  --muted: #888888;
-  --border: #E0DED9;
-  --border-card: #EDEAE5;
-  --tag-bg: #EBEBEB;
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.08);
-  --connector: rgba(150, 145, 138, 0.35);
-  --progress: #111111;
-}
-
-.dark {
-  --bg: #0C0C0D;
-  --surface: #141416;
-  --surface-card: #18181B;
-  --surface-pill: #1C1C20;
-  --ink: #F3F3F5;
-  --ink-secondary: #A0A0A8;
-  --muted: #808088;
-  --border: #242429;
-  --border-card: #28282E;
-  --tag-bg: #222228;
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.45);
-  --connector: rgba(255, 255, 255, 0.15);
-  --progress: #F3F3F5;
+  --cobalt: #2E24F4;
+  --cobalt-deep: #1E16C9;
+  --cream: #FFFDE8;
+  --bg: #FFFFFF;
+  --grid-line: rgba(46, 36, 244, 0.08);
+  --ink: #0B0B14;
+  --ink-secondary: #3F3F52;
+  --muted: #64647A;
+  --border: #DFDFF2;
+  --yellow: #F5C518;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+  overflow-x: clip;
 }
 
 body {
-  background-color: var(--bg);
+  background-color: #FFFFFF;
   color: var(--ink);
-  font-family: var(--font-sans), Arial, sans-serif;
-  transition: background-color 0.25s ease, color 0.25s ease;
-  overflow-x: hidden;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-.photo-bw {
-  filter: grayscale(1) contrast(1.05);
+::selection {
+  background: #2E24F4;
+  color: #FFFDE8;
 }
 
-@keyframes spin-slow {
+/* Signature ultra-clean graph-paper canvas framing every slide card */
+.graph-paper {
+  background-color: #FDFDFF;
+  background-image:
+    linear-gradient(to right, rgba(46, 36, 244, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 36, 244, 0.038) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.font-display-chunky {
+  font-family: var(--font-display), Impact, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Crisp Editorial Slide Card Elevation */
+.slide-card {
+  border-radius: 22px;
+  box-shadow:
+    0 14px 38px rgba(24, 20, 120, 0.06),
+    0 2px 6px rgba(24, 20, 120, 0.025);
+}
+
+@media (min-width: 640px) {
+  .slide-card {
+    border-radius: 28px;
+    box-shadow:
+      0 18px 46px rgba(24, 20, 120, 0.07),
+      0 2px 8px rgba(24, 20, 120, 0.03);
+  }
+}
+
+/* Kinetic Hero Letter Hover Spring */
+.kinetic-letter {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1.45, 0.36, 1),
+    color 0.2s ease,
+    text-shadow 0.25s ease;
+}
+
+.kinetic-letter:hover {
+  color: #F5C518;
+  text-shadow: 0 14px 32px rgba(10, 6, 80, 0.45);
+}
+
+/* ── Keyframe Animations ────────────────────────────────────── */
+@keyframes hero-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.86) rotate(var(--tilt-start, -6deg));
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.03) rotate(var(--tilt-end, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--tilt-end, 0deg));
+  }
+}
+
+.hero-pop {
+  animation: hero-pop 0.78s cubic-bezier(0.22, 1.22, 0.36, 1) both;
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 5.5s ease-in-out infinite;
+}
+
+@keyframes art-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-art-fade {
+  animation: art-fade-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Atomic Orbit Animations (upright electrons) ────────────── */
+@keyframes orbit-cw {
   from {
     transform: rotate(0deg);
   }
@@ -63,31 +143,103 @@ body {
   }
 }
 
-.animate-spin-slow {
-  animation: spin-slow 22s linear infinite;
+@keyframes orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
-/* ── Scroll Reveal Hardware-Accelerated Classes ─────────────── */
+.orbit-ring {
+  animation: orbit-cw var(--orbit-dur, 28s) linear infinite;
+  animation-direction: var(--orbit-dir, normal);
+}
+
+.orbit-electron-upright {
+  animation: orbit-ccw var(--orbit-dur, 28s) linear infinite;
+  animation-direction: var(--orbit-dir, normal);
+}
+
+.atom-stage:hover .orbit-ring,
+.atom-stage:hover .orbit-electron-upright {
+  animation-play-state: paused;
+}
+
+/* ── Scroll-Driven Reveals & Hairline Draws ─────────────────── */
 .reveal-init {
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.22, 1.15, 0.36, 1),
+    filter 0.72s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
+}
+
+.reveal-blur {
+  filter: blur(4px);
+}
+
+.reveal-up {
+  transform: translate3d(0, 32px, 0);
+}
+
+.reveal-left {
+  transform: translate3d(-36px, 0, 0);
+}
+
+.reveal-right {
+  transform: translate3d(36px, 0, 0);
+}
+
+.reveal-scale {
+  transform: scale(0.92) translate3d(0, 18px, 0);
 }
 
 .reveal-active {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.scroll-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-line-active {
+  transform: scaleX(1);
+}
+
+/* Dramatic clip-path wipe reveal for showcase media */
+.clip-reveal {
+  clip-path: inset(8% 4% 8% 4% round 20px);
+  transition: clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clip-reveal-active {
+  clip-path: inset(0% 0% 0% 0% round 16px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-init {
+  .reveal-init,
+  .hero-pop,
+  .animate-art-fade {
     opacity: 1 !important;
+    filter: none !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
-  .animate-spin-slow {
+  .scroll-line {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+  .animate-float-gentle,
+  .orbit-ring,
+  .orbit-electron-upright {
     animation: none !important;
   }
 }
