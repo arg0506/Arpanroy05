@@ -1,138 +1,168 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { ScrollProgressBar } from "@/components/ui/ScrollMotion";
+import { RESUME_URL } from "@/data/portfolio";
 
 const navLinks = [
-  { id: "work", label: "Work" },
   { id: "about", label: "About" },
+  { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
-  { id: "contact", label: "Contact" },
+  { id: "skills", label: "Skills" },
+  { id: "resume", label: "Resume" },
+  { id: "contact", label: "Connect" },
 ];
 
 export function Navbar() {
-  const [active, setActive] = useState("");
-  const [isDark, setIsDark] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [active, setActive] = useState("hero");
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-
-    // Scroll spy for active section
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
+          if (entry.isIntersecting) setActive(entry.target.id);
         });
       },
-      { rootMargin: "-35% 0px -45% 0px" }
+      { rootMargin: "-38% 0px -45% 0px" }
     );
 
-    document.querySelectorAll("section[id]").forEach((section) => {
-      observer.observe(section);
-    });
+    document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
 
-    // Reading progress calculation
-    const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        setScrollProgress((window.scrollY / totalScroll) * 100);
-      }
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
-  const toggleDarkMode = () => {
-    const root = document.documentElement;
-    if (root.classList.contains("dark")) {
-      root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-      setIsDark(false);
-    } else {
-      root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-      setIsDark(true);
-    }
-  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMenuOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [menuOpen]);
 
   return (
     <>
-      {/* ── Global Reading Progress Bar ─────────────────────── */}
-      <div
-        className="fixed top-0 left-0 h-[2px] bg-[var(--progress)] z-50 transition-all duration-100 ease-out"
-        style={{ width: `${scrollProgress}%` }}
-      />
-
-      <header className="sticky top-0 z-40 bg-[var(--bg)]/90 backdrop-blur-md px-6 lg:px-16 py-4 transition-colors duration-200">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-between">
-          {/* Logo */}
+      <ScrollProgressBar />
+      <header
+        className={`fixed top-0 inset-x-0 z-40 px-4 sm:px-6 lg:px-10 transition-all duration-300 ${
+          scrolled || menuOpen
+            ? "py-2.5 bg-[#FDFDFF]/92 backdrop-blur-md border-b border-[#DFDFF2]"
+            : "py-4 bg-transparent"
+        }`}
+      >
+        <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-3">
           <a
-            href="#"
-            className="font-display font-bold text-[22px] text-[var(--ink)] hover:opacity-80 transition-opacity"
+            href="#hero"
+            onClick={() => setMenuOpen(false)}
+            className="font-display-chunky text-[20px] sm:text-[22px] leading-none text-[#2E24F4] hover:opacity-80 transition-opacity"
           >
-            Arpan.
+            ARPAN<span className="text-[#0B0B14]">.</span>
           </a>
 
-          {/* Centre nav pill */}
-          <nav className="hidden md:flex items-center bg-[var(--surface-pill)] rounded-full px-2 py-1.5 shadow-sm border border-[var(--border)] gap-0.5 transition-colors">
-            {navLinks.map(({ id, label }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={
-                  active === id
-                    ? "bg-[var(--ink)] text-[var(--bg)] rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-200 shadow-sm"
-                    : "text-[var(--muted)] hover:text-[var(--ink)] rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-200"
-                }
-              >
-                {label}
-              </a>
-            ))}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center bg-white/95 backdrop-blur-md rounded-full p-1 border border-[#2E24F4]/15 shadow-[0_6px_20px_rgba(46,36,244,0.07)] gap-0.5"
+          >
+            {navLinks.map(({ id, label }) => {
+              const isActive = active === id;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className={
+                    isActive
+                      ? "bg-[#2E24F4] text-[#FFFDE8] rounded-full px-4 py-1.5 text-[12px] font-semibold transition-all duration-200"
+                      : "text-[#3F3F52] hover:text-[#2E24F4] rounded-full px-4 py-1.5 text-[12px] font-medium transition-all duration-200"
+                  }
+                >
+                  {label}
+                </a>
+              );
+            })}
           </nav>
 
-          {/* Right CTA + Theme Toggle */}
-          <div className="flex items-center gap-3">
-            {/* Dark / Light Toggle */}
-            <button
-              onClick={toggleDarkMode}
-              aria-label="Toggle theme"
-              className="w-9 h-9 rounded-full bg-[var(--surface-pill)] border border-[var(--border)] text-[var(--ink)] flex items-center justify-center hover:bg-[var(--tag-bg)] transition-colors shadow-sm"
-            >
-              {isDark ? (
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                </svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              )}
-            </button>
-
+          <div className="flex items-center gap-2 shrink-0">
             <a
-              href="/Arpanroy_resumeup.pdf"
-              className="bg-[var(--ink)] text-[var(--bg)] rounded-full px-5 py-2.5 text-[13px] font-medium flex items-center gap-1.5 hover:opacity-85 transition-opacity shadow-sm"
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#2E24F4] text-[#FFFDE8] rounded-full px-4 sm:px-5 py-2 text-[12px] font-semibold hover:bg-[#1E16C9] hover:-translate-y-0.5 transition-all shadow-[0_6px_16px_rgba(46,36,244,0.2)]"
             >
-              My resume <span>↗</span>
+              Resume ↗
             </a>
+
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="md:hidden w-9 h-9 rounded-full bg-white border border-[#DFDFF2] text-[#0B0B14] flex items-center justify-center shadow-xs hover:border-[#2E24F4] transition-colors cursor-pointer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                {menuOpen ? (
+                  <>
+                    <path d="M6 6l12 12" />
+                    <path d="M18 6L6 18" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </>
+                )}
+              </svg>
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Drawer */}
+        {menuOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className="md:hidden max-w-[1280px] mx-auto mt-3 rounded-2xl bg-white border border-[#DFDFF2] shadow-[0_18px_40px_rgba(24,20,120,0.12)] p-2 grid grid-cols-2 gap-1.5 animate-art-fade"
+          >
+            {navLinks.map(({ id, label }) => {
+              const isActive = active === id;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  onClick={() => setMenuOpen(false)}
+                  className={
+                    isActive
+                      ? "bg-[#2E24F4] text-[#FFFDE8] rounded-xl px-4 py-2.5 text-[13px] font-semibold text-center"
+                      : "text-[#3F3F52] hover:bg-[#F2F2FD] hover:text-[#2E24F4] rounded-xl px-4 py-2.5 text-[13px] font-medium text-center transition-colors"
+                  }
+                >
+                  {label}
+                </a>
+              );
+            })}
+          </nav>
+        )}
       </header>
     </>
   );
