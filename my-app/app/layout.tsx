@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Bowlby_One, Inter, JetBrains_Mono } from "next/font/google";
+import { Bowlby_One, Caveat, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const bowlby = Bowlby_One({
   variable: "--font-display-face",
   weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const caveat = Caveat({
+  variable: "--font-script-face",
+  weight: ["600", "700"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -35,9 +42,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bowlby.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${bowlby.variable} ${caveat.variable} ${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col graph-paper text-[#0B0B14]">
+      <body className="min-h-full flex flex-col paper-deck text-[#16100D]">
         {children}
       </body>
     </html>

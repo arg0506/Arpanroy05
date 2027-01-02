@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Hairline electric-cobalt scroll progress bar driven via direct DOM scaleX.
+ * Hairline acid-lime & lavender scroll progress bar driven via direct DOM scaleX.
  */
 export function ScrollProgressBar() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -43,7 +43,7 @@ export function ScrollProgressBar() {
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-[#2E24F4]"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#C8DC38] via-[#A480F2] to-[#16100D]"
         style={{ transform: "scaleX(0)" }}
       />
     </div>
@@ -223,7 +223,7 @@ export function ScrollSlideShift({
 export function ScrollLine({
   className = "",
   delay = 0,
-  color = "bg-[#DFDFF2]",
+  color = "bg-[#16100D]/15",
 }: {
   className?: string;
   delay?: number;
