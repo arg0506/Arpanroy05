@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { LavenderBurst, TornPaperEdge } from "@/components/ui/CollageDecor";
 
 interface Electron {
   name: string;
@@ -53,39 +54,39 @@ function makeShell(
 }
 
 const SHELLS: Shell[] = [
-  makeShell("frontend", "Frontend", "#2E24F4", 34, "24s", false, 0, [
-    { name: "Next.js", logo: "/logos/tech/nextjs.svg", color: "#111111" },
+  makeShell("frontend", "Frontend", "#A480F2", 34, "24s", false, 0, [
+    { name: "Next.js", logo: "/logos/tech/nextjs.svg", color: "#16100D" },
     { name: "React 19", logo: "/logos/tech/react.svg", color: "#0284C7" },
     { name: "TypeScript", logo: "/logos/tech/typescript.svg", color: "#2563EB" },
     { name: "Tailwind CSS", logo: "/logos/tech/tailwindcss.svg", color: "#0891B2" },
-    { name: "JavaScript", badge: "JS", badgeBg: "#F5C518", badgeInk: "#0B0B14", color: "#CA8A04" },
+    { name: "JavaScript", badge: "JS", badgeBg: "#C8DC38", badgeInk: "#16100D", color: "#8FA310" },
   ]),
-  makeShell("backend", "Backend & AI", "#059669", 55, "34s", true, 18, [
+  makeShell("backend", "Backend & AI", "#8FA310", 55, "34s", true, 18, [
     { name: "Python", logo: "/logos/tech/python.svg", color: "#2563EB" },
     { name: "FastAPI", logo: "/logos/tech/fastapi.svg", color: "#059669" },
     { name: "Node.js", logo: "/logos/tech/nodejs.svg", color: "#16A34A" },
     { name: "SQLite", logo: "/logos/tech/sqlite.svg", color: "#2563EB" },
-    { name: "Gemini AI", logo: "/logos/tech/openai.svg", color: "#111111" },
+    { name: "Gemini AI", logo: "/logos/tech/openai.svg", color: "#16100D" },
     { name: "Supabase", badge: "SB", badgeBg: "#10B981", badgeInk: "#FFFFFF", color: "#059669" },
   ]),
-  makeShell("tools", "Engineering & Data", "#0B0B14", 76, "44s", false, 10, [
-    { name: "GitHub", logo: "/logos/tech/github.svg", color: "#111111" },
-    { name: "Socket.io", badge: "IO", badgeBg: "#0B0B14", badgeInk: "#FFFDE8", color: "#0B0B14" },
-    { name: "Express", badge: "EX", badgeBg: "#27272A", badgeInk: "#FFFFFF", color: "#3F3F46" },
-    { name: "Firebase", badge: "FB", badgeBg: "#F59E0B", badgeInk: "#111111", color: "#D97706" },
-    { name: "Vite", badge: "VT", badgeBg: "#2E24F4", badgeInk: "#FFFDE8", color: "#2E24F4" },
+  makeShell("tools", "Engineering & Data", "#16100D", 76, "44s", false, 10, [
+    { name: "GitHub", logo: "/logos/tech/github.svg", color: "#16100D" },
+    { name: "Socket.io", badge: "IO", badgeBg: "#16100D", badgeInk: "#C8DC38", color: "#16100D" },
+    { name: "Express", badge: "EX", badgeBg: "#3B322C", badgeInk: "#FFFFFF", color: "#3B322C" },
+    { name: "Firebase", badge: "FB", badgeBg: "#F59E0B", badgeInk: "#16100D", color: "#D97706" },
+    { name: "Vite", badge: "VT", badgeBg: "#A480F2", badgeInk: "#FFFDF7", color: "#7B52D9" },
     { name: "C", badge: "C", badgeBg: "#3B82F6", badgeInk: "#FFFFFF", color: "#2563EB" },
   ]),
-  makeShell("web3", "Web3 & Chains", "#7C3AED", 97, "56s", true, 5, [
-    { name: "Solana", logo: "/logos/tech/solana.svg", color: "#111111" },
+  makeShell("web3", "Web3 & Chains", "#7B52D9", 97, "56s", true, 5, [
+    { name: "Solana", logo: "/logos/tech/solana.svg", color: "#16100D" },
     { name: "Base", logo: "/logos/tech/base.png", color: "#2563EB", roundCrop: true },
-    { name: "Bittensor 11", logo: "/logos/tech/bittensor.svg", color: "#111111" },
-    { name: "Stellar", logo: "/logos/tech/stellar.svg", color: "#111111" },
+    { name: "Bittensor 11", logo: "/logos/tech/bittensor.svg", color: "#16100D" },
+    { name: "Stellar", logo: "/logos/tech/stellar.svg", color: "#16100D" },
     { name: "NEAR", logo: "/logos/tech/near.svg", color: "#059669" },
     { name: "Midnight", logo: "/logos/tech/midnight.jpg", color: "#2563EB", roundCrop: true },
     { name: "Foundry", logo: "/logos/tech/foundry.png", color: "#D97706", roundCrop: true },
     { name: "Solidity", badge: "SL", badgeBg: "#3F3F46", badgeInk: "#FFFFFF", color: "#3F3F46" },
-    { name: "Hardhat", badge: "HH", badgeBg: "#F5C518", badgeInk: "#0B0B14", color: "#CA8A04" },
+    { name: "Hardhat", badge: "HH", badgeBg: "#C8DC38", badgeInk: "#16100D", color: "#8FA310" },
   ]),
 ];
 
@@ -135,28 +136,50 @@ export function SkillsSection() {
       id="skills"
       className="px-3 sm:px-6 lg:px-10 py-10 sm:py-16 lg:py-20 overflow-hidden"
     >
-      <div className="max-w-[1280px] mx-auto slide-card border-2 border-[#2E24F4]/12 overflow-hidden bg-white">
-        {/* Bold Cobalt Slide Header (mirrors "SKILLS & EXPERTISE" slide) */}
-        <div className="bg-[#2E24F4] text-[#FFFDE8] px-6 sm:px-10 lg:px-12 py-8 sm:py-10 text-center">
-          <ScrollReveal direction="up">
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#FFFDE8]/75 mb-2">
+      <div className="max-w-[1280px] mx-auto slide-card border border-[#E2DFD0] overflow-hidden paper-sheet">
+        {/* Crumpled Paper Slide Header with Torn Acid-Lime Seam */}
+        <div className="relative crumpled-paper px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 pb-6 text-center overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-65 bg-cover bg-center mix-blend-multiply"
+            style={{ backgroundImage: "url('/crumpled-paper.jpg')" }}
+          />
+          <LavenderBurst
+            blur
+            className="absolute -top-6 left-[6%] w-[90px] h-[90px] sm:w-[116px] sm:h-[116px] opacity-85 -rotate-12"
+          />
+          <LavenderBurst className="hidden sm:block absolute -bottom-8 right-[5%] w-[98px] h-[98px] opacity-90 rotate-12" />
+
+          <ScrollReveal direction="up" className="relative z-10">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#7B52D9] font-bold mb-2">
               04. Tech Stack
             </p>
             <h2
-              className="font-display-chunky uppercase leading-[0.95] text-[#FFFDE8] mb-3"
+              className="font-display-chunky uppercase leading-[0.95] text-[#16100D] mb-3"
               style={{ fontSize: "clamp(32px, 5vw, 58px)" }}
             >
               SKILLS &amp; EXPERTISE
             </h2>
-            <p className="text-[#FFFDE8]/85 text-[14px] max-w-lg mx-auto">
+            <p className="text-[#3B322C] text-[14px] max-w-lg mx-auto">
               Hover to pause — click any node or shell pill below to inspect all{" "}
               {TOTAL_SKILLS} languages, frameworks, and protocols.
             </p>
           </ScrollReveal>
         </div>
 
-        {/* Big Full-Coverage Atomic Model on Crisp White Canvas */}
-        <div className="px-4 sm:px-8 lg:px-12 py-10 sm:py-14 bg-white">
+        <div className="relative -mt-px">
+          <TornPaperEdge
+            fill="#C8DC38"
+            rimColor="#FAF9F3"
+            side="bottom"
+            variant="a"
+            className="h-[20px] sm:h-[26px] -mb-px"
+          />
+          <div className="lime-cardstock h-4 sm:h-5" />
+        </div>
+
+        {/* Big Full-Coverage Atomic Model on Warm Paper Canvas */}
+        <div className="px-4 sm:px-8 lg:px-12 py-10 sm:py-14 paper-sheet relative overflow-hidden">
           <div
             ref={orbitDriftRef}
             className="mx-auto w-full max-w-[680px] will-change-transform p-4 sm:p-6"
@@ -172,9 +195,9 @@ export function SkillsSection() {
                         width: `${shell.sizePercent}%`,
                         height: `${shell.sizePercent}%`,
                         borderColor: shellDimmed
-                          ? "#E4E4F0"
-                          : `${shell.color}55`,
-                        opacity: shellDimmed ? 0.22 : 1,
+                          ? "#E6E3D5"
+                          : `${shell.color}70`,
+                        opacity: shellDimmed ? 0.24 : 1,
                         "--orbit-dur": shell.duration,
                         "--orbit-dir": shell.reverse ? "reverse" : "normal",
                       } as React.CSSProperties
@@ -207,12 +230,12 @@ export function SkillsSection() {
                               {
                                 "--orbit-dur": shell.duration,
                                 "--orbit-dir": shell.reverse ? "reverse" : "normal",
-                                borderColor: isActive ? el.color : "#DFDFF2",
-                                backgroundColor: el.badge ? el.badgeBg : "#FFFFFF",
+                                borderColor: isActive ? el.color : "#DDD9C8",
+                                backgroundColor: el.badge ? el.badgeBg : "#FFFDF7",
                                 color: el.badge ? el.badgeInk : undefined,
                               } as React.CSSProperties
                             }
-                            className={`orbit-electron-upright w-[26px] h-[26px] sm:w-10 sm:h-10 md:w-[46px] md:h-[46px] rounded-full border-2 flex items-center justify-center shadow-[0_6px_16px_rgba(46,36,244,0.12)] cursor-pointer transition-all duration-200 ${
+                            className={`orbit-electron-upright w-[26px] h-[26px] sm:w-10 sm:h-10 md:w-[46px] md:h-[46px] rounded-full border-2 flex items-center justify-center shadow-[0_6px_16px_rgba(22,16,13,0.1)] cursor-pointer transition-all duration-200 ${
                               isActive ? "scale-125 shadow-xl z-30" : "hover:scale-115"
                             } ${el.roundCrop ? "overflow-hidden p-0.5" : el.badge ? "" : "p-1.5 sm:p-2"}`}
                           >
@@ -240,15 +263,15 @@ export function SkillsSection() {
                 );
               })}
 
-              {/* Nucleus: Arpan's Portrait inside Cobalt Ring */}
-              <div className="relative z-20 w-[72px] h-[72px] sm:w-[100px] sm:h-[100px] md:w-[120px] md:h-[120px] rounded-full p-1.5 bg-white border-2 border-[#2E24F4] shadow-[0_14px_40px_rgba(46,36,244,0.28)]">
-                <div className="relative w-full h-full rounded-full overflow-hidden bg-[#2E24F4]">
+              {/* Nucleus: Arpan's Portrait inside Lime + Lavender Ring */}
+              <div className="relative z-20 w-[72px] h-[72px] sm:w-[100px] sm:h-[100px] md:w-[120px] md:h-[120px] rounded-full p-1.5 bg-[#FFFDF7] border-[3px] border-[#A480F2] shadow-[0_14px_40px_rgba(22,16,13,0.18)]">
+                <div className="relative w-full h-full rounded-full overflow-hidden lime-cardstock">
                   <Image
                     src="/arpan-hero.png"
                     alt="Arpan Roy"
                     fill
                     sizes="120px"
-                    className="object-cover object-top scale-115 contrast-115 select-none pointer-events-none"
+                    className="object-cover object-top scale-115 contrast-110 select-none pointer-events-none"
                   />
                 </div>
               </div>
@@ -261,10 +284,10 @@ export function SkillsSection() {
               <button
                 type="button"
                 onClick={() => setActiveShell(null)}
-                className={`rounded-full px-4 py-1.5 text-[12px] font-semibold border-2 transition-colors cursor-pointer ${
+                className={`rounded-full px-4 py-1.5 text-[12px] font-bold border-2 transition-colors cursor-pointer ${
                   activeShell === null
-                    ? "bg-[#2E24F4] text-[#FFFDE8] border-[#2E24F4]"
-                    : "bg-white text-[#3F3F52] border-[#DFDFF2] hover:border-[#2E24F4] hover:text-[#2E24F4]"
+                    ? "bg-[#16100D] text-[#C8DC38] border-[#16100D]"
+                    : "bg-[#FFFDF7] text-[#3B322C] border-[#DDD9C8] hover:border-[#A480F2] hover:text-[#16100D]"
                 }`}
               >
                 All ({TOTAL_SKILLS})
@@ -276,14 +299,14 @@ export function SkillsSection() {
                     key={shell.id}
                     type="button"
                     onClick={() => setActiveShell(active ? null : shell.id)}
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12px] font-semibold border-2 transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12px] font-bold border-2 transition-colors cursor-pointer ${
                       active
-                        ? "bg-[#2E24F4] text-[#FFFDE8] border-[#2E24F4]"
-                        : "bg-white text-[#3F3F52] border-[#DFDFF2] hover:border-[#2E24F4] hover:text-[#2E24F4]"
+                        ? "bg-[#16100D] text-[#C8DC38] border-[#16100D]"
+                        : "bg-[#FFFDF7] text-[#3B322C] border-[#DDD9C8] hover:border-[#A480F2] hover:text-[#16100D]"
                     }`}
                   >
                     <span
-                      className="w-2.5 h-2.5 rounded-full border border-white/60"
+                      className="w-2.5 h-2.5 rounded-full border border-white/70"
                       style={{ backgroundColor: shell.color }}
                     />
                     {shell.label} ({shell.electrons.length})
@@ -294,16 +317,16 @@ export function SkillsSection() {
 
             <div className="h-9 flex items-center justify-center">
               {selected ? (
-                <p className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#2E24F4]/25 bg-[#F2F2FD] px-4 py-1.5 font-mono text-[11.5px] text-[#0B0B14]">
+                <p className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#A480F2]/45 bg-[#F4F0FE] px-4 py-1.5 font-mono text-[11.5px] text-[#16100D]">
                   <span
                     className="w-2 h-2 rounded-full"
                     style={{ backgroundColor: selected.color }}
                   />
                   <span className="font-bold">{selected.name}</span>
-                  <span className="text-[#2E24F4]">· {selected.group}</span>
+                  <span className="text-[#7B52D9] font-semibold">· {selected.group}</span>
                 </p>
               ) : (
-                <p className="font-mono text-[11px] text-[#64647A]">
+                <p className="font-mono text-[11px] text-[#655A52]">
                   {TOTAL_SKILLS} skills revolving across 4 shells
                 </p>
               )}
