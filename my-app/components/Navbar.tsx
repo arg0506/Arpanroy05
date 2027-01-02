@@ -58,7 +58,7 @@ export function Navbar() {
       <header
         className={`fixed top-0 inset-x-0 z-40 px-4 sm:px-6 lg:px-10 transition-all duration-300 ${
           scrolled || menuOpen
-            ? "py-2.5 bg-[#FDFDFF]/92 backdrop-blur-md border-b border-[#DFDFF2]"
+            ? "py-2.5 bg-[#FAF9F3]/92 backdrop-blur-md border-b border-[#E2DFD0]"
             : "py-4 bg-transparent"
         }`}
       >
@@ -66,14 +66,15 @@ export function Navbar() {
           <a
             href="#hero"
             onClick={() => setMenuOpen(false)}
-            className="font-display-chunky text-[20px] sm:text-[22px] leading-none text-[#2E24F4] hover:opacity-80 transition-opacity"
+            className="font-display-chunky text-[20px] sm:text-[22px] leading-none text-[#16100D] hover:opacity-80 transition-opacity flex items-center"
           >
-            ARPAN<span className="text-[#0B0B14]">.</span>
+            ARPAN
+            <span className="text-[#A480F2]">.</span>
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center bg-white/95 backdrop-blur-md rounded-full p-1 border border-[#2E24F4]/15 shadow-[0_6px_20px_rgba(46,36,244,0.07)] gap-0.5"
+            className="hidden md:flex items-center bg-[#FFFDF7]/95 backdrop-blur-md rounded-full p-1 border border-[#16100D]/12 shadow-[0_6px_20px_rgba(22,16,13,0.06)] gap-0.5"
           >
             {navLinks.map(({ id, label }) => {
               const isActive = active === id;
@@ -83,8 +84,8 @@ export function Navbar() {
                   href={`#${id}`}
                   className={
                     isActive
-                      ? "bg-[#2E24F4] text-[#FFFDE8] rounded-full px-4 py-1.5 text-[12px] font-semibold transition-all duration-200"
-                      : "text-[#3F3F52] hover:text-[#2E24F4] rounded-full px-4 py-1.5 text-[12px] font-medium transition-all duration-200"
+                      ? "bg-[#C8DC38] text-[#16100D] rounded-full px-4 py-1.5 text-[12px] font-bold transition-all duration-200 shadow-xs"
+                      : "text-[#3B322C] hover:text-[#16100D] hover:bg-[#F3F1E5] rounded-full px-4 py-1.5 text-[12px] font-medium transition-all duration-200"
                   }
                 >
                   {label}
@@ -98,7 +99,7 @@ export function Navbar() {
               href={RESUME_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-[#2E24F4] text-[#FFFDE8] rounded-full px-4 sm:px-5 py-2 text-[12px] font-semibold hover:bg-[#1E16C9] hover:-translate-y-0.5 transition-all shadow-[0_6px_16px_rgba(46,36,244,0.2)]"
+              className="bg-[#16100D] text-[#C8DC38] rounded-full px-4 sm:px-5 py-2 text-[12px] font-bold hover:bg-[#2E2520] hover:-translate-y-0.5 transition-all shadow-[0_6px_16px_rgba(22,16,13,0.16)]"
             >
               Resume ↗
             </a>
@@ -109,7 +110,7 @@ export function Navbar() {
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
-              className="md:hidden w-9 h-9 rounded-full bg-white border border-[#DFDFF2] text-[#0B0B14] flex items-center justify-center shadow-xs hover:border-[#2E24F4] transition-colors cursor-pointer"
+              className="md:hidden w-9 h-9 rounded-full bg-[#FFFDF7] border border-[#16100D]/15 text-[#16100D] flex items-center justify-center shadow-xs hover:border-[#A480F2] transition-colors cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -142,7 +143,7 @@ export function Navbar() {
         {menuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="md:hidden max-w-[1280px] mx-auto mt-3 rounded-2xl bg-white border border-[#DFDFF2] shadow-[0_18px_40px_rgba(24,20,120,0.12)] p-2 grid grid-cols-2 gap-1.5 animate-art-fade"
+            className="md:hidden max-w-[1280px] mx-auto mt-3 rounded-2xl bg-[#FFFDF7] border border-[#16100D]/12 shadow-[0_18px_40px_rgba(22,16,13,0.12)] p-2 grid grid-cols-2 gap-1.5 animate-art-fade"
           >
             {navLinks.map(({ id, label }) => {
               const isActive = active === id;
@@ -153,8 +154,8 @@ export function Navbar() {
                   onClick={() => setMenuOpen(false)}
                   className={
                     isActive
-                      ? "bg-[#2E24F4] text-[#FFFDE8] rounded-xl px-4 py-2.5 text-[13px] font-semibold text-center"
-                      : "text-[#3F3F52] hover:bg-[#F2F2FD] hover:text-[#2E24F4] rounded-xl px-4 py-2.5 text-[13px] font-medium text-center transition-colors"
+                      ? "bg-[#C8DC38] text-[#16100D] rounded-xl px-4 py-2.5 text-[13px] font-bold text-center"
+                      : "text-[#3B322C] hover:bg-[#F3F1E5] hover:text-[#16100D] rounded-xl px-4 py-2.5 text-[13px] font-medium text-center transition-colors"
                   }
                 >
                   {label}

@@ -71,9 +71,9 @@ export function ScrollMarquee() {
     <div
       ref={wrapRef}
       aria-hidden="true"
-      className="relative w-full overflow-hidden py-4 my-2 select-none"
+      className="relative w-full overflow-hidden py-4 my-1 select-none"
     >
-      <div className="bg-[#0B0B14] text-[#FFFDE8] py-3.5 -mx-2 -rotate-[0.6deg] shadow-[0_10px_28px_rgba(11,11,20,0.12)] overflow-hidden">
+      <div className="bg-[#16100D] text-[#F7F6EE] py-3.5 -mx-2 -rotate-[0.6deg] shadow-[0_10px_28px_rgba(22,16,13,0.14)] overflow-hidden border-y border-[#C8DC38]/30">
         <div
           ref={trackRef}
           className="flex items-center gap-8 whitespace-nowrap will-change-transform w-max"
@@ -84,7 +84,12 @@ export function ScrollMarquee() {
               className="inline-flex items-center gap-8 font-display-chunky text-[15px] sm:text-[18px] tracking-wide"
             >
               <span>{label}</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F5C518] shrink-0" />
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{
+                  backgroundColor: i % 2 === 0 ? "#C8DC38" : "#A480F2",
+                }}
+              />
             </span>
           ))}
         </div>
