@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/Navbar";
-import { LaptopLoader } from "@/components/ui/LaptopLoader";
+import { NameTraceLoader } from "@/components/ui/NameTraceLoader";
 import { HeroSection } from "@/components/HeroSection";
 import { ScrollMarquee } from "@/components/ui/ScrollMarquee";
 import { AboutSection } from "@/components/AboutSection";
@@ -13,7 +13,7 @@ import { Footer } from "@/components/Footer";
 export default function Home() {
   return (
     <>
-      <LaptopLoader />
+      <NameTraceLoader />
       <Navbar />
       <main>
         <HeroSection />
