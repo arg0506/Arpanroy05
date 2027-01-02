@@ -172,7 +172,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     period: "Present",
     kind: "Founder",
     current: true,
-    logo: null,
+    logo: "/logos/automa.png",
     initials: "AU",
     bgColor: "#0F766E",
     summary:
